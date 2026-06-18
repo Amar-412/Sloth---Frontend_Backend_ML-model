@@ -1,0 +1,211 @@
+@import './thinking-ambient.css';
+
+.app-layout {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  background: var(--color-base);
+  position: relative;
+  overflow: hidden;
+  transition: background 1.2s ease;
+}
+
+.app-layout--thinking-aurora,
+.app-layout--thinking:not([data-theme='light']) {
+  background: #020206;
+}
+
+[data-theme='light'].app-layout--thinking {
+  background: #e8e9f0;
+}
+
+/* Layer 1 — ambient color orbs (diffused, behind everything) */
+.app-layout::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 8% 15%, var(--ambient-purple), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 92% 75%, var(--ambient-blue), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 75% 10%, var(--ambient-warm), transparent 55%),
+    radial-gradient(ellipse 45% 35% at 20% 85%, var(--ambient-cyan), transparent 55%),
+    linear-gradient(160deg, var(--color-base) 0%, var(--color-base-alt) 100%);
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 1.2s ease, filter 1.2s ease;
+}
+
+/* Dark + aurora: let aurora dominate; dim default mesh */
+.app-layout--thinking-aurora::before,
+.app-layout--thinking:not([data-theme='light'])::before {
+  opacity: 0.2;
+  filter: saturate(1.5) brightness(0.88);
+}
+
+[data-theme='light'].app-layout--thinking::before {
+  opacity: 1;
+  filter: saturate(1.08) brightness(1.02);
+}
+
+/* Layer 1b — soft center glow behind main content */
+.app-layout::after {
+  content: '';
+  position: fixed;
+  top: 15%;
+  left: calc(var(--sidebar-width) + 8%);
+  right: 8%;
+  bottom: 10%;
+  background: radial-gradient(
+    ellipse 70% 60% at 50% 45%,
+    var(--ambient-center),
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(40px);
+  opacity: 0.9;
+  transition: opacity 1.2s ease, transform 1.2s ease;
+}
+
+.app-layout--thinking-aurora::after,
+.app-layout--thinking:not([data-theme='light'])::after {
+  opacity: 0;
+}
+
+[data-theme='light'].app-layout--thinking::after {
+  opacity: 0.45;
+}
+
+.main-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+  margin: 8px 8px 8px 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-panel);
+  backdrop-filter: blur(var(--glass-blur-light));
+  -webkit-backdrop-filter: blur(var(--glass-blur-light));
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-elevated);
+  overflow: hidden;
+  transition: box-shadow 1s ease, border-color 1s ease;
+}
+
+.app-layout--thinking-aurora .main-wrapper,
+.app-layout--thinking:not([data-theme='light']) .main-wrapper {
+  background: rgba(10, 10, 16, 0.58);
+  border-color: rgba(139, 92, 246, 0.2);
+  box-shadow:
+    var(--shadow-elevated),
+    0 0 80px rgba(139, 92, 246, 0.08),
+    0 -20px 60px rgba(59, 130, 246, 0.04);
+}
+
+[data-theme='light'].app-layout--thinking .main-wrapper {
+  border-color: rgba(139, 92, 246, 0.1);
+  box-shadow: var(--shadow-elevated);
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  background: transparent;
+}
+
+/* Subtle inner glow on main content area */
+.main-content::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 80% 50% at 50% 30%,
+    var(--ambient-center),
+    transparent 65%
+  );
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.6;
+  transition: opacity 1s ease;
+}
+
+.app-layout--thinking-aurora .main-content::before,
+.app-layout--thinking:not([data-theme='light']) .main-content::before {
+  opacity: 0.12;
+}
+
+[data-theme='light'].app-layout--thinking .main-content::before {
+  opacity: 0.35;
+}
+
+.main-content > * {
+  position: relative;
+  z-index: 1;
+}
+
+.main-content-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+}
+
+.main-content--processing::before {
+  opacity: 0;
+}
+
+.app-layout--document-processing .main-wrapper {
+  overflow: hidden;
+}
+
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 90;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+[data-theme='light'] .sidebar-overlay {
+  background: rgba(18, 18, 26, 0.35);
+}
+
+.sidebar-overlay.visible {
+  display: block;
+}
+
+/* Sidebar stays readable; subtle edge glow during thinking */
+.app-layout--thinking-aurora .sidebar,
+.app-layout--thinking:not([data-theme='light']) .sidebar {
+  border-color: rgba(139, 92, 246, 0.18);
+  box-shadow:
+    var(--shadow-sidebar),
+    -4px 0 40px rgba(139, 92, 246, 0.06);
+}
+
+@media (max-width: 768px) {
+  .app-layout::after {
+    left: 5%;
+    right: 5%;
+  }
+
+  .main-wrapper {
+    margin: 0;
+    border-radius: 0;
+    border: none;
+  }
+
+  .sidebar-overlay.visible {
+    display: block;
+  }
+}

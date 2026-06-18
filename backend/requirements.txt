@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+python-multipart
+sqlalchemy
+psycopg2-binary
+python-dotenv
+pdfplumber
+python-docx
+requests
+reportlab
+graphify
+Pillow
